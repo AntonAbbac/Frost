@@ -3,8 +3,6 @@
   lib,
   ...
 }: {
-  boot.initrd.kernelModules = ["amdgpu"];
-  services.xserver.videoDrivers = ["amdgpu"];
   systemd.services.lactd = {
     enable = true;
     wantedBy = ["multi-user.target"];

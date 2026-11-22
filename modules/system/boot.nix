@@ -1,29 +1,18 @@
-{pkgs, ...}: {
+_: {
   boot = {
-    kernelParams = ["video=DVI-D-1:1920x1080@60e"];
-    kernelPackages = pkgs.linuxPackages_zen;
     plymouth.enable = true;
 
     loader = {
       systemd-boot.enable = false;
-
-      efi = {
-        canTouchEfiVariables = true;
-      };
+      efi.canTouchEfiVariables = false;
 
       grub = {
         enable = true;
         efiSupport = true;
         device = "nodev";
-        efiInstallAsRemovable = false;
+        efiInstallAsRemovable = true;
+        configurationLimit = 2; # Use 1 se a partição tiver menos de 200 MB
       };
     };
   };
-
-  swapDevices = [
-    {
-      device = "/var/lib/swapfile";
-      size = 8 * 1024; # 8 GB
-    }
-  ];
 }
