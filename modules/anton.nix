@@ -5,5 +5,9 @@
     ./themes/unsent-letters/default.nix
   ];
 
-  home.stateVersion = "26.05";
+  services.gnome-keyring = {
+    enable = true;
+    components = ["secrets" "ssh"];
+  };
+  home.stateVersion = "26.11";
 }

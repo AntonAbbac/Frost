@@ -5,7 +5,6 @@
     android-tools
     librewolf
     nodejs
-    obsidian
     ollama
     proton-authenticator
     proton-pass
