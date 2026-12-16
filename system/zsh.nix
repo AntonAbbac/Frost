@@ -8,6 +8,7 @@
     eza
     fd
     fzf
+    gh
     git
     gnutar
     lsof
@@ -49,12 +50,15 @@
       ga = "git add";
       gaa = "git add --all";
       gc = "git commit -m";
-      gca = "git commit --amend";
+      gca = "git commit --amend --no-edit";
       gp = "git push";
-      gpl = "git pull";
+      gpf = "git push --force-with-lease";
+      gpl = "git pull --rebase";
+      gcm = "git checkout main && git pull";
       gco = "git checkout";
       gcb = "git checkout -b";
       gb = "git branch";
+      gbd = "git branch -D";
       gd = "git diff";
       gds = "git diff --staged";
       gl = "git log --oneline --graph --decorate -20";
@@ -63,6 +67,12 @@
       gundo = "git reset --soft HEAD~1";
       gstash = "git stash";
       gpop = "git stash pop";
+
+      pr-list = "gh pr list";
+      pr-view = "gh pr view --web";
+      pr-check = "gh pr checks --watch";
+      wf-list = "gh workflow list";
+      wf-run = "gh workflow run";
 
       d = "docker";
       dc = "docker compose";
@@ -79,6 +89,7 @@
       d-nix = "nix run nixpkgs";
       stix = "nix run nixpkgs";
       fmt-nix = "alejandra --write /etc/Frost";
+      flake-check = "nix flake check --no-build --show-trace";
 
       ni = "npm install";
       nr = "npm run";
@@ -101,46 +112,113 @@
       ports = "sudo ss -tulpn";
       weather = "curl -s wttr.in";
       ytm = "ytfzf -m";
-
-      envExtra = ''
-        export NH_FLAKE="/etc/Frost"
-      '';
     };
 
     interactiveShellInit = ''
+      _gconv() {
+        local type="$1"
+        shift
+        git add -A
+        if [ $# -ge 2 ]; then
+          local scope="$1"
+          shift
+          git commit -m "''${type}(''${scope}): $*"
+        else
+          git commit -m "''${type}: $*"
+        fi
+      }
+
+      gfeat() { _gconv "feat" "$@"; }
+      gfix() { _gconv "fix" "$@"; }
+      gchore() { _gconv "chore" "$@"; }
+      gdocs() { _gconv "docs" "$@"; }
+      grefactor() { _gconv "refactor" "$@"; }
+      gstyle() { _gconv "style" "$@"; }
+      gci() { _gconv "ci" "$@"; }
+
+      gbreak() {
+        git add -A
+        if [ $# -ge 2 ]; then
+          local scope="$1"
+          shift
+          git commit -m "feat!(''${scope}): $*"
+        else
+          git commit -m "feat!: $*"
+        fi
+      }
+
+      gpr() {
+        local branch="$1"
+        shift
+        if [ -z "$branch" ]; then
+          echo "Usage: gpr <branch-name> [commit-message]"
+          return 1
+        fi
+        git checkout -b "$branch" || return 1
+        if [ $# -gt 0 ]; then
+          git add -A && git commit -m "$*"
+        fi
+        git push -u origin "$branch" && gh pr create --fill && gh pr checks --watch
+      }
+
+      gmerge() {
+        gh pr merge --merge --delete-branch && git checkout main && git pull
+      }
+
+      grel() {
+        local pr_num
+        pr_num=$(gh pr list --author "app/github-actions" --json number -q '.[0].number')
+        if [ -z "$pr_num" ]; then
+          echo "No automated release or flake PR found."
+          return 1
+        fi
+        gh pr merge "$pr_num" --merge --delete-branch && git checkout main && git pull
+      }
+
+      gsync() {
+        local current
+        current=$(git branch --show-current)
+        git checkout main && git pull
+        if [ "$current" != "main" ]; then
+          git checkout "$current" && git rebase main
+        fi
+      }
+
+      gcp() {
+        git add -A && git commit -m "$1" && git push
+      }
+
+      gclone() {
+        git clone "$1" && cd "$(basename "$1" .git)"
+      }
+
       rebuild() {
         local host="$(hostname)"
-
         if [[ "$host" != "desktop" && "$host" != "laptop" ]]; then
+          echo "Unknown host: $host"
           return 1
         fi
         cd /etc/Frost && git add -A && nh os switch /etc/Frost --hostname "$host"
       }
 
       alias os-switch="rebuild"
+
       rebuild-test() {
-        cd /etc/Frost && git add -A
-        nh os test /etc/Frost
+        cd /etc/Frost && git add -A && nh os test /etc/Frost
       }
 
       nix-clean() {
         local dir="''${1:-/etc/Frost}"
-
         fd -t f -e py -x sed -i '/^[[:space:]]*#/d'
-
-        echo "deleting the garbage (old cache)..."
+        echo "Collecting Nix garbage..."
         sudo nix-collect-garbage -d
-
-        echo "🧹 Limpando código morto (deadnix)..."
+        echo "Removing dead code (deadnix)..."
         nix run nixpkgs#deadnix -- --edit "$dir"
-
-        echo "🔧 Corrigindo antipadrões (statix)..."
+        echo "Fixing antipatterns (statix)..."
         nix run nixpkgs#statix -- fix "$dir"
-
-        echo "🎨 Formatando (alejandra)..."
+        echo "Formatting Nix files (alejandra)..."
         alejandra "$dir" || return 1
-
-        echo "✅ Done!"
+        echo "Done."
       }
 
       setopt HIST_IGNORE_DUPS
@@ -166,19 +244,11 @@
             *.tgz)     tar xzf "$1" ;;
             *.zip)     unzip "$1" ;;
             *.7z)      7z x "$1" ;;
-            *)         echo "extract: formato não reconhecido: $1" ;;
+            *)         echo "extract: unsupported format: $1" ;;
           esac
         else
-          echo "extract: arquivo não encontrado: $1"
+          echo "extract: file not found: $1"
         fi
-      }
-
-      gcp() {
-        git commit -m "$1" && git push
-      }
-
-      gclone() {
-        git clone "$1" && cd "$(basename "$1" .git)"
       }
 
       cdf() {
