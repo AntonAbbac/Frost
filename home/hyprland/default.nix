@@ -1,20 +1,15 @@
-{pkgs, ...}: let
+{
+  lib,
+  pkgs,
+  ...
+}: let
   workspaceSelector = import ./scripts/workspace-selector.nix {inherit pkgs;};
   wallpaperPicker = import ./scripts/wallpaper-picker.nix {inherit pkgs;};
 in {
-  imports = [
-    ./config.nix
-    ./keybindings.nix
-    ./services/hypridle.nix
-    ./services/wlogout.nix
-    ./programs/kitty.nix
-    ./programs/dunst.nix
-    ./programs/rofi.nix
-    ./programs/waybar.nix
-    ./programs/ytfzf.nix
-    ./programs/eww.nix
-    ./programs/dock.nix
-    ./programs/fastfetch.nix
+  imports = lib.pipe (builtins.readDir ./.) [
+    (lib.filterAttrs (n: t: t == "regular" && lib.hasSuffix ".nix" n && n != "default.nix"))
+    builtins.attrNames
+    (map (n: ./. + "/${n}"))
   ];
 
   home.packages = with pkgs; [

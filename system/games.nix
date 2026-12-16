@@ -33,8 +33,6 @@
     protontricks
     wineWow64Packages.full
     goldberg-emu
-    lsfg-vk
-    lsfg-vk-ui
   ];
 
   programs = {

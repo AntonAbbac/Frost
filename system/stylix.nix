@@ -1,13 +1,7 @@
 {pkgs, ...}: {
-  imports = [
-    ./hardware-configuration.nix
-    ./host-packages.nix
-    ../../modules/system/default.nix
-  ];
-  networking.hostName = "laptop";
   stylix = {
     enable = true;
-    image = ../../modules/themes/wallpapers/nixos.png;
+    image = ../assets/wallpapers/nixos.png;
     fonts = {
       serif = {
         package = pkgs.dejavu_fonts;
@@ -36,5 +30,4 @@
       size = 20;
     };
   };
-  system.stateVersion = "26.05";
 }
