@@ -4,16 +4,14 @@
     unzip
     zip
     obsidian
+    gh
     proton-pass
     proton-vpn
     protonmail-desktop
     proton-authenticator
     rclone
     syncthing
-    whatsapp-electron
-    github-desktop
-    thunar-archive-plugin
-    file-roller
+    librewolf
   ];
 
   nixpkgs.config.permittedInsecurePackages = [
