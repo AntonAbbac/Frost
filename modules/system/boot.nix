@@ -1,27 +1,18 @@
-{pkgs, ...}: {
+_: {
   boot = {
     plymouth.enable = true;
-    kernelPackages = pkgs.linuxPackages_zen;
+
     loader = {
       systemd-boot.enable = false;
-
-      efi = {
-        canTouchEfiVariables = true;
-      };
+      efi.canTouchEfiVariables = false;
 
       grub = {
         enable = true;
         efiSupport = true;
         device = "nodev";
-        efiInstallAsRemovable = false;
+        efiInstallAsRemovable = true;
+        configurationLimit = 2; # Use 1 se a partição tiver menos de 200 MB
       };
     };
   };
-
-  swapDevices = [
-    {
-      device = "/var/lib/swapfile";
-      size = 8 * 1024; # 8 GB
-    }
-  ];
 }

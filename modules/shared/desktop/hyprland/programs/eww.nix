@@ -54,7 +54,7 @@ in {
       :monitor 0
       :namespace "eww-dashboard"
       :geometry (geometry :x "24px" :y "16px" :width "300px" :anchor "top right")
-      :stacking "bg"
+      :stacking "bt"
       :exclusive false
       :focusable false
       (dashboard))
@@ -63,7 +63,7 @@ in {
       :monitor 0
       :namespace "eww-player"
       :geometry (geometry :x "24px" :y "24px" :width "300px" :anchor "bottom right")
-      :stacking "bg"
+      :stacking "bt"
       :exclusive false
       :focusable false
       (player))

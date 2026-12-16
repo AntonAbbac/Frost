@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   modulesPath,
   ...
 }: {
@@ -27,17 +28,24 @@
   fileSystems."/mnt/storage" = {
     device = "/dev/disk/by-uuid/3e8932f8-3ce2-492a-b648-0337554ed9d0";
     fsType = "ext4";
-    options = ["defaults" "nofail"];
+    options = ["defaults" "nofail" "exec"];
   };
 
   systemd.tmpfiles.rules = [
-    "d /mnt/storage/steamapps 0777 root root -"
-    "Z /mnt/storage/steamapps 0777 root root -"
+    "d /mnt/storage/steamapps 0775 anton users -"
+    "Z /mnt/storage/steamapps 0775 anton users -"
+    "d /mnt/storage/steamapps 0775 miraven users -"
+    "Z /mnt/storage/steamapps 0775 miraven users -"
   ];
 
   environment.sessionVariables = {
     STEAM_COMPAT_DATA_PATH = "$HOME/.local/share/Steam/steamapps/compatdata";
   };
+
+  environment.systemPackages = with pkgs; [
+    r2modman
+    steam-run
+  ];
 
   programs.steam.enable = true;
 
@@ -45,4 +53,14 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+
+  systemd.services.r2modman-permissions = {
+    description = "Fix r2modman and game directory permissions";
+    wantedBy = ["multi-user.target"];
+    after = ["local-fs.target"];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.coreutils}/bin/chown -R miraven:users /mnt/storage/steamapps";
+    };
+  };
 }
