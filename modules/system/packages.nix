@@ -3,19 +3,17 @@
     wget
     unzip
     zip
-    obsidian
-    gh
+    obsidian # Usa a versão do Electron oficial do seu nixpkgs
+    rofi-obsidian
     proton-pass
     proton-vpn
     protonmail-desktop
     proton-authenticator
-    rclone
     syncthing
     librewolf
+    tor-browser
+    nodejs
   ];
 
-  nixpkgs.config.permittedInsecurePackages = [
-    "electron-39.8.10"
-  ];
   nixpkgs.config.allowUnfree = true;
 }

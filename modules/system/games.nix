@@ -14,16 +14,9 @@
     enable32Bit = true;
   };
   environment.systemPackages = with pkgs; [
-    lutris
-    heroic
     bottles
-    ryubing
-    prismlauncher
-    retroarch
-
     steam-run
-    wineWow64Packages.staging
-    gamescope
+    prismlauncher
   ];
   programs = {
     gamemode.enable = true;

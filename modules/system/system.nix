@@ -16,7 +16,6 @@
     enable = true;
     extraPortals = [
       pkgs.xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-hyprland
     ];
     config = {
       common = {
@@ -25,6 +24,5 @@
     };
   };
 
-  # Garante suporte a variáveis D-Bus/PAM e Polkit
   security.polkit.enable = true;
 }
