@@ -1,10 +1,6 @@
 {pkgs, ...}: {
   environment.systemPackages = with pkgs; [
-    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     wget
-    foot
-    dmenu
-    firefox
     unzip
     zip
     obsidian
@@ -13,6 +9,11 @@
     protonmail-desktop
     proton-authenticator
     rclone
+    syncthing
+    whatsapp-electron
+    github-desktop
+    thunar-archive-plugin
+    file-roller
   ];
 
   nixpkgs.config.permittedInsecurePackages = [
